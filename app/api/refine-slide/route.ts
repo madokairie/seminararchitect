@@ -1,12 +1,14 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { NextRequest, NextResponse } from 'next/server';
 
+export const maxDuration = 300;
+
 const client = new Anthropic();
 
 export async function POST(req: NextRequest) {
   try {
     const { slide, instruction, sectionLabel, config } = await req.json() as {
-      slide: { title: string; content: string; talkScript: string; visualDirection: string; notes: string };
+      slide: { title: string; purpose: string; content: string; talkScript: string; visualDirection: string; customizationHints: string; designTone: string; notes: string };
       instruction: string;
       sectionLabel: string;
       config: Record<string, string>;
@@ -19,19 +21,30 @@ export async function POST(req: NextRequest) {
     const response = await client.messages.create({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 4096,
-      system: `あなたは販売セミナーのスライド内容を修正する専門家です。
+      system: `あなたは「まどか式プロダクトローンチセミナー」のスライド修正の専門家です。
 指示に従って、スライドの内容を修正してください。
+
+まどか式の品質基準：
+- 1スライド1メッセージの原則
+- トークスクリプトは「」付きのセリフ＋→話し方指示
+- 数字・データを必ず含める
+- 感情を動かす具体的な言葉を使う
+- ビジュアル方向性は具体的に（色名、レイアウト種類）
+
 修正後は同じJSON形式で返してください。`,
       messages: [
         {
           role: 'user',
-          content: `以下は「${sectionLabel}」セクションのスライドです。修正してください。
+          content: `以下は「${sectionLabel}」のスライドです。修正してください。
 
 ===現在のスライド===
 タイトル: ${slide.title}
+目的・狙い: ${slide.purpose || ''}
 内容: ${slide.content}
 トークスクリプト: ${slide.talkScript}
 ビジュアル方向性: ${slide.visualDirection}
+カスタマイズのヒント: ${slide.customizationHints || ''}
+デザイントーン: ${slide.designTone || ''}
 演出メモ: ${slide.notes}
 ===ここまで===
 
@@ -49,9 +62,12 @@ ${instruction}
 \`\`\`json
 {
   "title": "修正後タイトル",
+  "purpose": "修正後の目的・狙い",
   "content": "修正後内容",
   "talkScript": "修正後トークスクリプト",
   "visualDirection": "修正後ビジュアル方向性",
+  "customizationHints": "修正後カスタマイズのヒント",
+  "designTone": "修正後デザイントーン",
   "notes": "修正後演出メモ"
 }
 \`\`\``,

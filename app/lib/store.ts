@@ -1,4 +1,4 @@
-import { SeminarProject } from './types';
+import { SeminarProject, SeminarResult } from './types';
 
 const STORAGE_KEY = 'seminar-architect-projects';
 
@@ -75,6 +75,12 @@ export function importProjects(json: string) {
   const existingIds = new Set(existing.map(p => p.id));
   const merged = [...existing, ...incoming.filter(p => !existingIds.has(p.id))];
   save(merged);
+}
+
+export function getPastResults(): { projectName: string; result: SeminarResult }[] {
+  return load()
+    .filter(p => p.result && p.result.attendees > 0)
+    .map(p => ({ projectName: p.name, result: p.result! }));
 }
 
 // LP Builderのデータを読み取る

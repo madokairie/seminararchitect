@@ -131,7 +131,7 @@ export default function HomePage() {
                       <div className="flex items-center gap-3 mt-1.5 text-xs text-[#888880]">
                         <span>{meta.icon} {meta.label}</span>
                         <span>·</span>
-                        <span>{project.sections.length}セクション</span>
+                        <span>{project.sections.length}BLOCK</span>
                         {totalSlides > 0 && (
                           <>
                             <span>·</span>
@@ -142,6 +142,12 @@ export default function HomePage() {
                           <>
                             <span>·</span>
                             <span className="text-[#7B9E87]">{generatedSections}/{project.sections.length} 生成済み</span>
+                          </>
+                        )}
+                        {project.result && project.result.conversionRate > 0 && (
+                          <>
+                            <span>·</span>
+                            <span className="text-[#7B9E87]">成約率 {project.result.conversionRate}%</span>
                           </>
                         )}
                       </div>
